@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FoPOW</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="FoPOW is the social app for skiers and snowboarders: find people to ride with, track every run, earn badges and see live snow reports.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600&family=Barlow:wght@400;500;600&family=Zilla+Slab:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: a full-bleed alpenglow hero drawn on canvas, then editorial rows that pair
+     each feature with a real app screen, closing on a night-sky call to action.
+     One committed look (dusk mountains + snow paper), so no separate dark theme. */
+  :root {
+    color-scheme: light;
+    --night: #0f1a1f;        /* hero and closing sky, deepest ink */
+    --pine: #1f3a2e;         /* forest band, badge panel */
+    --timber: #4a2c1a;       /* brand timber, footer */
+    --snow: #f6f3ec;         /* page paper */
+    --snow-2: #ece6da;       /* alternate band */
+    --ink: #1b1d1f;          /* body text on snow */
+    --ink-2: #4c4a45;        /* secondary text */
+    --mist: rgba(246,243,236,.72);
+    --line: #d9d1c2;
+    --red: #c8102e;          /* calls to action and emblem only */
+    --glow: #f0a774;         /* alpenglow accent */
+    --green-run: #2f8f5b; --blue-run: #2b62a8; --black-run: #111;
+    --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+    --body: Barlow, "Helvetica Neue", Arial, sans-serif;
+    --brand: "Zilla Slab", Georgia, serif;
+    --step--1: clamp(13px, 1.4vw, 14px);
+    --step-0: clamp(16px, 1.6vw, 18px);
+    --step-1: clamp(20px, 2.2vw, 24px);
+    --step-3: clamp(40px, 6vw, 64px);
+    --step-5: clamp(58px, 11vw, 148px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--snow); color: var(--ink); font: 400 var(--step-0)/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--night); }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  @media (min-width: 760px) { .wrap { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); } }
+  h1, h2, h3 { font-family: var(--display); font-weight: 700; text-transform: uppercase; line-height: .92; letter-spacing: .005em; text-wrap: balance; }
+  .label { font: 600 12px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; }
+  :focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; border-radius: 4px; }
+
+  /* ---------- top bar ---------- */
+  .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; color: var(--snow);
+    background: rgba(15,26,31,.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(246,243,236,.08); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand svg { width: 22px; height: 22px; flex: none; }
+  .wordmark { font: 700 24px/1 var(--brand); letter-spacing: .14em; }
+  .wordmark small { font-size: .78em; }
+  .nav { display: none; gap: 30px; font-weight: 500; font-size: 15px; }
+  .nav a { text-decoration: none; color: var(--mist); transition: color .15s; }
+  .nav a:hover { color: var(--snow); }
+  @media (min-width: 860px) { .nav { display: flex; } }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 600 15px/1 var(--body); text-decoration: none; border-radius: 999px; padding: 14px 22px; white-space: nowrap; transition: transform .15s, background .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-red:hover { background: #a90d26; }
+  .btn-sm { padding: 10px 16px; font-size: 14px; }
+  .btn-line { border: 1.5px solid currentColor; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; color: var(--snow); background: var(--night); overflow: hidden; isolation: isolate; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .hero .wrap { display: grid; gap: 48px; padding-top: clamp(64px, 10vw, 120px); padding-bottom: clamp(120px, 22vw, 360px); }
+  @media (min-width: 980px) { .hero .wrap { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: end; padding-bottom: clamp(140px, 14vw, 200px); } }
+  .hero .label { color: var(--glow); }
+  .hero h1 { font-size: var(--step-5); margin: 18px 0 22px; font-style: italic; font-weight: 600; letter-spacing: -.005em; }
+  .hero h1 span { display: block; color: transparent; -webkit-text-stroke: 1.5px var(--snow); }
+  .lede { max-width: 33em; font-size: var(--step-1); line-height: 1.45; color: var(--mist); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .store { flex-direction: column; align-items: flex-start; gap: 3px; border-radius: 14px; padding: 11px 20px; min-width: 168px; }
+  .store small { font: 600 10.5px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
+  .store b { font: 700 20px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; }
+  .store-dark { background: var(--snow); color: var(--night); }
+  .store-ghost { background: rgba(246,243,236,.1); color: var(--snow); box-shadow: inset 0 0 0 1.5px rgba(246,243,236,.5); }
+
+  /* snow report card, styled like a resort conditions widget */
+  .report { justify-self: start; width: min(340px, 100%); background: rgba(15,26,31,.62); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    border: 1px solid rgba(246,243,236,.16); border-radius: 18px; padding: 20px 22px; font-variant-numeric: tabular-nums; }
+  @media (min-width: 980px) { .report { justify-self: end; } }
+  .report header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .report header b { font: 700 24px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+  .report header span { font-size: 12px; color: var(--mist); }
+  .report dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  .report dt { font: 600 10.5px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--mist); }
+  .report dd { font: 600 30px/1.05 var(--display); margin-top: 5px; }
+  .report dd small { font-size: 15px; font-weight: 500; color: var(--mist); }
+  .report .lifts { grid-column: span 2; display: flex; gap: 4px; margin-top: 2px; }
+  .report .lifts i { flex: 1; height: 6px; border-radius: 3px; background: var(--glow); }
+  .report .lifts i.off { background: rgba(246,243,236,.22); }
+  .report footer { margin-top: 14px; font-size: 12px; color: var(--mist); }
+
+  /* ---------- run-sign ticker ---------- */
+  .ticker { background: var(--snow); border-bottom: 1px solid var(--line); }
+  .ticker ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 28px; padding-top: 22px; padding-bottom: 22px; }
+  .ticker li { display: flex; align-items: center; gap: 12px; font: 600 clamp(18px, 2vw, 22px)/1 var(--display); text-transform: uppercase; letter-spacing: .04em; }
+  .sign { width: 16px; height: 16px; flex: none; }
+  .sign.green { border-radius: 50%; background: var(--green-run); }
+  .sign.blue { background: var(--blue-run); }
+  .sign.black { background: var(--black-run); transform: rotate(45deg) scale(.82); }
+  .sign.double { width: 30px; background: none; display: inline-flex; gap: 2px; }
+  .sign.double::before, .sign.double::after { content: ""; width: 13px; height: 13px; background: var(--black-run); transform: rotate(45deg); }
+
+  /* ---------- feature rows ---------- */
+  section { padding-top: clamp(72px, 9vw, 128px); padding-bottom: clamp(72px, 9vw, 128px); scroll-margin-top: 64px; }
+  .intro { max-width: 760px; margin-bottom: clamp(48px, 7vw, 88px); }
+  .intro .label { color: var(--red); }
+  .intro h2 { font-size: var(--step-3); margin: 16px 0 18px; }
+  .intro p { font-size: var(--step-1); color: var(--ink-2); line-height: 1.45; max-width: 34em; }
+  .rows { display: grid; gap: clamp(72px, 9vw, 120px); }
+  .row { display: grid; gap: 36px; align-items: center; }
+  @media (min-width: 900px) { .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; } .row:nth-child(even) .shot { order: -1; } }
+  .row .copy { min-width: 0; }
+  .row h3 { font-size: clamp(34px, 4.4vw, 52px); margin: 14px 0 16px; }
+  .row p { color: var(--ink-2); max-width: 30em; }
+  .row ul { list-style: none; margin-top: 22px; display: grid; gap: 10px; }
+  .row li { display: flex; gap: 12px; align-items: baseline; font-weight: 500; }
+  .row li::before { content: ""; width: 8px; height: 8px; flex: none; transform: translateY(-1px) rotate(45deg); background: var(--glow); }
+  .kicker { display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+  .shot { position: relative; display: grid; place-items: center; padding: clamp(28px, 4vw, 48px) 16px; border-radius: 28px; background: var(--snow-2); overflow: hidden; }
+  .shot::before { content: ""; position: absolute; inset: auto -10% -40% -10%; height: 70%; background: radial-gradient(closest-side, rgba(240,167,116,.35), transparent); }
+  .phone { position: relative; width: min(290px, 74vw); border-radius: 40px; padding: 9px; background: #121416; box-shadow: 0 40px 80px -30px rgba(15,26,31,.55), 0 0 0 1px rgba(0,0,0,.4); }
+  .phone img { width: 100%; aspect-ratio: 608 / 1316; object-fit: cover; object-position: top; border-radius: 32px; }
+
+  .more { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin-top: clamp(72px, 9vw, 120px); }
+  @media (min-width: 760px) { .more { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .more article { background: var(--snow); padding: 28px; min-width: 0; }
+  .more svg { width: 26px; height: 26px; stroke: var(--timber); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .more h4 { font: 700 26px/1 var(--display); text-transform: uppercase; margin: 16px 0 8px; }
+  .more p { color: var(--ink-2); font-size: 16px; }
+
+  /* ---------- how it works: trail-difficulty progression ---------- */
+  .how { background: var(--snow-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+  @media (min-width: 860px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .steps article { background: var(--snow); padding: 30px 28px 34px; min-width: 0; }
+  .steps .run { display: flex; align-items: center; gap: 10px; font: 600 12px/1 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
+  .steps h3 { font-size: clamp(30px, 3.4vw, 40px); margin: 22px 0 10px; }
+  .steps p { color: var(--ink-2); font-size: 16.5px; }
+
+  /* ---------- badges ---------- */
+  .badges { background: var(--pine); color: var(--snow); position: relative; overflow: hidden; }
+  .badges .wrap { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 940px) { .badges .wrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); } }
+  .badges .label { color: var(--glow); }
+  .badges h2 { font-size: var(--step-3); margin: 16px 0 18px; }
+  .badges p { color: var(--mist); max-width: 30em; margin-bottom: 12px; }
+  .medals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 16px; }
+  .medal { text-align: center; font-weight: 600; font-size: 15px; }
+  .medal i { display: grid; place-items: center; width: clamp(68px, 9vw, 92px); aspect-ratio: 1; max-width: 100%; margin: 0 auto 12px; border-radius: 50%;
+    box-shadow: inset 0 2px 3px rgba(255,255,255,.55), inset 0 -4px 6px rgba(0,0,0,.28), 0 10px 20px rgba(0,0,0,.3); }
+  .medal svg { width: 42%; height: 42%; fill: none; stroke: rgba(18,22,30,.82); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .gold i { background: linear-gradient(145deg, #ffe9a6, #e3a929 48%, #9c6600); }
+  .silver i { background: linear-gradient(145deg, #f6f8fb, #aab4c3 50%, #657287); }
+  .bronze i { background: linear-gradient(145deg, #f0c69c, #b8733a 50%, #733f12); }
+  .medal small { display: block; color: var(--mist); font-weight: 400; font-size: 13px; margin-top: 2px; }
+
+  /* ---------- closing ---------- */
+  .final { position: relative; color: var(--snow); background: var(--night); text-align: center; overflow: hidden; isolation: isolate; padding-bottom: clamp(320px, 30vw, 380px); }
+  .final canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .final .label { color: var(--glow); }
+  .final h2 { font-size: var(--step-5); font-style: italic; font-weight: 600; margin: 18px 0 20px; }
+  .final p { color: var(--mist); font-size: var(--step-1); max-width: 30em; margin: 0 auto; }
+  .final .ctas { justify-content: center; }
+
+  .site-foot { background: var(--timber); color: var(--mist); font-size: 14px; }
+  .site-foot .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; padding-top: 28px; padding-bottom: 28px; }
+  .site-foot nav { display: flex; gap: 24px; }
+  .site-foot a { text-decoration: none; }
+  .site-foot a:hover { color: var(--snow); }
+  .site-foot .brand { color: var(--snow); }
+  .site-foot .brand .wordmark { font-size: 20px; }
+
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="emblem" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#c8102e"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#fff"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol>
+    <symbol id="i-rec" viewBox="0 0 24 24"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 15a3 3 0 100-6 3 3 0 000 6z"/></symbol>
+    <symbol id="i-goggles" viewBox="0 0 24 24"><path d="M3 10a4 4 0 014-4h10a4 4 0 014 4v2a4 4 0 01-4 4h-2l-2-2h-2l-2 2H7a4 4 0 01-4-4z"/></symbol>
+    <symbol id="i-wing" viewBox="0 0 24 24"><path d="M4 18c6 0 14-4 16-13-3 3-6 4-9 4 2 1 3 1 4 1-2 2-5 3-8 3 1 1 3 1 4 1-2 2-4 3-7 4z"/></symbol>
+    <symbol id="i-summit" viewBox="0 0 24 24"><path d="M3 20l6-11 4 6 2-3 6 8zM9 9V4l4 2-4 2"/></symbol>
+    <symbol id="i-gondola" viewBox="0 0 24 24"><path d="M3 4l18-2M12 3v4M6 7h12a2 2 0 012 2v8a3 3 0 01-3 3H7a3 3 0 01-3-3V9a2 2 0 012-2zM4 13h16M12 7v6"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 3 1.5 5 4 5M16 6h4c0 3-1.5 5-4 5M12 14v4M8 20h8"/></symbol>
+    <symbol id="i-shack" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+  </defs>
+</svg>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="FoPOW home">
+      <svg aria-hidden="true"><use href="#emblem"/></svg>
+      <span class="wordmark">F<small>o</small>POW</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#app">The app</a>
+      <a href="#how">How it works</a>
+      <a href="#badges">Badges</a>
+    </nav>
+    <a class="btn btn-red btn-sm" href="#download">Get the app</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" style="padding:0" aria-labelledby="hero-title">
+    <canvas id="ridge" data-mode="dusk" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div>
+        <div class="label">The social app for skiers &amp; snowboarders</div>
+        <h1 id="hero-title">Your mountain.<span>Your crew.</span></h1>
+        <p class="lede">Find people to ride with, track every run, collect badges all season and know what the mountain is doing before first chair.</p>
+        <div class="ctas">
+          <a class="btn store store-dark" href="#download"><small>Coming soon</small><b>For iPhone</b></a>
+          <a class="btn store store-ghost" href="#download"><small>Coming soon</small><b>For Android</b></a>
+        </div>
+      </div>
+      <aside class="report" aria-label="Sample snow report as shown in the app">
+        <header><b>Jackson Hole</b><span>Sample report</span></header>
+        <dl>
+          <div><dt>New snow</dt><dd>9<small> in</small></dd></div>
+          <div><dt>Base</dt><dd>84<small> in</small></dd></div>
+          <div><dt>Summit</dt><dd>24<small>°F</small></dd></div>
+          <div><dt>Wind</dt><dd>8<small> mph W</small></dd></div>
+          <div style="grid-column:span 2"><dt>Lifts open · 12 of 13</dt>
+            <div class="lifts" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></div></div>
+        </dl>
+        <footer>Rendezvous Summit · 10,450 ft</footer>
+      </aside>
+    </div>
+  </section>
+
+  <div class="ticker">
+    <ul class="wrap" aria-label="What FoPOW does">
+      <li><span class="sign green" aria-hidden="true"></span>Find your crew</li>
+      <li><span class="sign blue" aria-hidden="true"></span>Track every run</li>
+      <li><span class="sign black" aria-hidden="true"></span>Earn your badges</li>
+      <li><span class="sign double" aria-hidden="true"></span>Read the mountain</li>
+    </ul>
+  </div>
+
+  <section id="app" aria-labelledby="app-title">
+    <div class="wrap">
+      <div class="intro">
+        <div class="label">The app</div>
+        <h2 id="app-title">Built for the whole day on the hill</h2>
+        <p>From the car park to the last lift, FoPOW keeps your crew, your stats and the conditions in one place.</p>
+      </div>
+
+      <div class="rows">
+        <article class="row">
+          <div class="copy">
+            <div class="kicker label"><span class="sign green" aria-hidden="true"></span>Ride crew</div>
+            <h3>Never ride alone again</h3>
+            <p>Swipe through skiers and riders at your mountain, matched by ability and the terrain you love. Say yes and you’re riding together.</p>
+            <ul>
+              <li>Matched by level, from green runs to double blacks</li>
+              <li>Park, powder, trees, steeps or groomers</li>
+              <li>Plan carpools and trip weekends with your crew</li>
+            </ul>
+          </div>
+          <div class="shot"><div class="phone"><img src="assets/screen-crew.jpg" alt="FoPOW Crew screen showing a rider card with level, terrain and season stats" width="608" height="1316"></div></div>
+        </article>
+
+        <article class="row">
+          <div class="copy">
+            <div class="kicker label"><span class="sign blue" aria-hidden="true"></span>The feed</div>
+            <h3>Share the day, not just the photo</h3>
+            <p>Every post carries the numbers behind it: vertical, runs and top speed, plus live stories from the resorts you follow.</p>
+            <ul>
+              <li>Run recaps with real stats from your tracked day</li>
+              <li>Resort stories with the morning snow report</li>
+              <li>Tag the mountain and the friends you rode with</li>
+            </ul>
+          </div>
+          <div class="shot"><div class="phone"><img src="assets/screen-feed.jpg" alt="FoPOW feed with stories and a run recap from Arapahoe Basin" width="608" height="1316" loading="lazy"></div></div>
+        </article>
+
+        <article class="row">
+          <div class="copy">
+            <div class="kicker label"><span class="sign black" aria-hidden="true"></span>Challenges</div>
+            <h3>Earn your turns, every week</h3>
+            <p>Weekly objectives keep the season moving. Finish them to build a streak, earn points and climb the leaderboard with your friends.</p>
+            <ul>
+              <li>New challenges every week, like 50 park laps</li>
+              <li>Streaks, points and a season leaderboard</li>
+              <li>Gold, silver and bronze badges to collect</li>
+            </ul>
+          </div>
+          <div class="shot"><div class="phone"><img src="assets/screen-challenges.jpg" alt="FoPOW Challenges screen with weekly streak, points and objectives" width="608" height="1316" loading="lazy"></div></div>
+        </article>
+      </div>
+
+      <div class="more">
+        <article><svg aria-hidden="true"><use href="#i-rec"/></svg><h4>Day tracker</h4><p>Record with your phone’s GPS or import from Strava, Slopes or Garmin. Runs, vertical, distance and top speed.</p></article>
+        <article><svg aria-hidden="true"><use href="#i-map"/></svg><h4>Trail maps</h4><p>Lifts, runs and friends on the mountain, with hidden spots that unlock badges when you find them.</p></article>
+        <article><svg aria-hidden="true"><use href="#i-snow"/></svg><h4>Resort hubs</h4><p>New snow, base depth, lift status and a local board for every mountain you follow.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="intro">
+        <div class="label">How it works</div>
+        <h2 id="how-title">From first chair to après</h2>
+      </div>
+      <div class="steps">
+        <article><div class="run"><span class="sign green" aria-hidden="true"></span>Step 1</div><h3>Pick your mountains</h3><p>Follow the resorts you ride for snow reports, lift status and the local board.</p></article>
+        <article><div class="run"><span class="sign blue" aria-hidden="true"></span>Step 2</div><h3>Build your crew</h3><p>Match with people at your level, join a carpool or plan a trip weekend.</p></article>
+        <article><div class="run"><span class="sign black" aria-hidden="true"></span>Step 3</div><h3>Ride and record</h3><p>Track the day, post the highlights and climb the leaderboard with your friends.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="badges" id="badges" aria-labelledby="badges-title">
+    <div class="wrap">
+      <div>
+        <div class="label">Badges</div>
+        <h2 id="badges-title">A new collection every season</h2>
+        <p>Badges reward the days that matter: thirty days on snow, your first summit, ten powder mornings.</p>
+        <p>Some are hidden on the mountain itself. Find the backcountry hut or stand on the summit to claim them.</p>
+      </div>
+      <div class="medals" role="list" aria-label="Example badges">
+        <div class="medal gold" role="listitem"><i><svg><use href="#i-goggles"/></svg></i>Goggle Tan<small>30 days on snow</small></div>
+        <div class="medal silver" role="listitem"><i><svg><use href="#i-wing"/></svg></i>Air Time<small>10 park jumps</small></div>
+        <div class="medal bronze" role="listitem"><i><svg><use href="#i-gondola"/></svg></i>Gondola Rider<small>25 gondola laps</small></div>
+        <div class="medal gold" role="listitem"><i><svg><use href="#i-summit"/></svg></i>Summit Club<small>5 summits</small></div>
+        <div class="medal silver" role="listitem"><i><svg><use href="#i-shack"/></svg></i>Shack Hunter<small>Find the hidden hut</small></div>
+        <div class="medal bronze" role="listitem"><i><svg><use href="#i-trophy"/></svg></i>First Chair<small>10 first chairs</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" id="download" aria-labelledby="final-title">
+    <canvas id="night" data-mode="night" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="label">Coming this winter</div>
+      <h2 id="final-title">See you at first chair</h2>
+      <p>FoPOW launches on iPhone and Android this season. Free to download.</p>
+      <div class="ctas">
+        <a class="btn store store-dark" href="#download" aria-disabled="true"><small>Coming soon</small><b>For iPhone</b></a>
+        <a class="btn store store-ghost" href="#download" aria-disabled="true"><small>Coming soon</small><b>For Android</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="FoPOW home"><svg aria-hidden="true" width="18" height="18"><use href="#emblem"/></svg><span class="wordmark">F<small>o</small>POW</span></a>
+    <nav aria-label="Legal"><a href="#top">Terms</a><a href="#top">Privacy</a><a href="#top">Contact</a></nav>
+    <span>© 2026 FoPOW. All rights reserved.</span>
+  </div>
+</footer>
+
+<script>
+/* Layered alpine ridgelines with falling snow, drawn on canvas.
+   "dusk" = alpenglow hero, "night" = starry closing band. */
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rand = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const PALETTES = {
+    dusk: { sky: ['#132430', '#3b4a63', '#c98a7a', '#f0b98a'], far: [168, 150, 170], near: [15, 30, 26], sun: [255, 214, 170], snow: [252, 236, 226] },
+    night: { sky: ['#070d12', '#0f1a1f', '#1d2c38', '#2b3d4a'], far: [70, 88, 104], near: [10, 18, 16], sun: null, snow: [200, 214, 226] },
+  };
+
+  function ridge(r, w, base, amp, rough) {
+    // midpoint displacement for a natural ridgeline
+    let pts = [base + (r() - .5) * amp, base + (r() - .5) * amp];
+    let disp = amp;
+    for (let it = 0; it < 8; it++) {
+      const next = [];
+      for (let i = 0; i < pts.length - 1; i++) { next.push(pts[i], (pts[i] + pts[i + 1]) / 2 + (r() - .5) * disp); }
+      next.push(pts[pts.length - 1]); pts = next; disp *= rough;
+    }
+    return pts.map((y, i) => [i / (pts.length - 1) * w, y]);
+  }
+
+  function setup(canvas) {
+    const mode = canvas.dataset.mode, P = PALETTES[mode], ctx = canvas.getContext('2d');
+    let W = 0, H = 0, layers = [], flakes = [], stars = [];
+    function build() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), box = canvas.getBoundingClientRect();
+      W = box.width; H = box.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const r = rand(mode === 'dusk' ? 7 : 31);
+      const n = 6; layers = [];
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1);
+        const base = mode === 'dusk' ? H * (.5 + t * .32) : H - 170 + t * 120;
+        const amp = mode === 'dusk' ? H * (.32 - t * .2) : 100 - t * 60;
+        layers.push({ pts: ridge(r, W, base, amp, .56), color: mix(P.far, P.near, Math.pow(t, .8)), haze: 1 - t, cap: i < 3 });
+      }
+      const count = Math.round(W * H / 9000);
+      flakes = Array.from({ length: count }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .6 + Math.random() * 1.8, v: .25 + Math.random() * .7, d: Math.random() * Math.PI * 2 }));
+      stars = mode === 'night' ? Array.from({ length: Math.round(W * H / 3500) }, () => ({ x: Math.random() * W, y: Math.random() * H * .55, a: .2 + Math.random() * .7, s: Math.random() * 1.2 + .3 })) : [];
+    }
+    function drawScene() {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      P.sky.forEach((c, i) => g.addColorStop(i / (P.sky.length - 1) * .75, c));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      stars.forEach(s => { ctx.fillStyle = `rgba(255,255,255,${s.a})`; ctx.fillRect(s.x, s.y, s.s, s.s); });
+      if (P.sun) {
+        const sx = W * .72, sy = H * .5, sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, Math.max(W, H) * .45);
+        sg.addColorStop(0, rgb(P.sun, .55)); sg.addColorStop(1, rgb(P.sun, 0));
+        ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+      }
+      layers.forEach((L, i) => {
+        ctx.beginPath(); ctx.moveTo(0, H);
+        L.pts.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(W, H); ctx.closePath();
+        ctx.fillStyle = rgb(L.color); ctx.fill();
+        if (L.cap) { // snowfields on the higher ranges
+          ctx.save(); ctx.clip();
+          const top = Math.min(...L.pts.map(p => p[1]));
+          const cg = ctx.createLinearGradient(0, top, 0, top + H * .14);
+          cg.addColorStop(0, rgb(P.snow, .8 - i * .18)); cg.addColorStop(1, rgb(P.snow, 0));
+          ctx.fillStyle = cg; ctx.fillRect(0, top, W, H * .14); ctx.restore();
+        }
+        // atmospheric haze between layers
+        const hg = ctx.createLinearGradient(0, H * .35, 0, H);
+        hg.addColorStop(0, rgb(mix(P.far, [255, 255, 255], .3), 0)); hg.addColorStop(1, rgb(mix(P.far, [255, 255, 255], .3), .08 * L.haze));
+        ctx.fillStyle = hg; ctx.fillRect(0, 0, W, H);
+      });
+      // a fringe of pines on the nearest ridge
+      const last = layers[layers.length - 1].pts, r = rand(99);
+      ctx.fillStyle = rgb(P.near);
+      for (let i = 0; i < last.length; i += 3) {
+        if (r() < .45) continue;
+        const [x, y] = last[i], h = 10 + r() * 26;
+        ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x + h * .28, y + 2); ctx.lineTo(x - h * .28, y + 2); ctx.closePath(); ctx.fill();
+      }
+    }
+    let scene = null;
+    function frame() {
+      if (!scene) { drawScene(); scene = ctx.getImageData(0, 0, canvas.width, canvas.height); } else ctx.putImageData(scene, 0, 0);
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      flakes.forEach(f => {
+        if (!reduce) { f.y += f.v; f.d += .01; f.x += Math.sin(f.d) * .3; if (f.y > H) { f.y = -4; f.x = Math.random() * W; } }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    let visible = true, raf = 0;
+    const loop = () => { frame(); raf = (!reduce && visible) ? requestAnimationFrame(loop) : 0; };
+    const restart = () => { build(); scene = null; cancelAnimationFrame(raf); loop(); };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) loop(); }).observe(canvas);
+    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(restart, 150); });
+    restart();
+  }
+  document.querySelectorAll('canvas[data-mode]').forEach(setup);
+})();
+</script>
+</body>
+</html>
